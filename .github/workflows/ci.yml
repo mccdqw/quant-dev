@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: timescale/timescaledb:latest-pg16
+        env:
+          POSTGRES_USER: quant
+          POSTGRES_PASSWORD: quant
+          POSTGRES_DB: quantdb
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U quant"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install quant-core + test deps
+        working-directory: ./libs/quant-core
+        run: |
+          pip install -e .[dev]
+
+      - name: Run quant-core tests
+        working-directory: ./libs/quant-core
+        run: |
+          pytest
+
+      - name: Install backend deps
+        working-directory: ./platforms/quant-platform/backend
+        run: |
+          pip install -r requirements.txt
+
+      - name: Lint backend
+        working-directory: ./platforms/quant-platform/backend
+        run: |
+          python -m py_compile app/main.py app/core/config.py

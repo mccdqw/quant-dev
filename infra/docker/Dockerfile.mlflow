@@ -1,0 +1,4 @@
+FROM ghcr.io/mlflow/mlflow:latest
+
+# MLflow runs via docker-compose command override.
+# This file exists for future custom images (e.g., pre-installed PyTorch models).

@@ -1,0 +1,105 @@
+version: "3.9"
+
+services:
+  # -------------------------------------------------
+  # Database: PostgreSQL (+ TimescaleDB extension)
+  # -------------------------------------------------
+  db:
+    image: timescale/timescaledb:latest-pg16
+    container_name: quant-db
+    environment:
+      POSTGRES_USER: quant
+      POSTGRES_PASSWORD: quant
+      POSTGRES_DB: quantdb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quant"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # -------------------------------------------------
+  # Cache / Message broker: Redis
+  # -------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: quant-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # -------------------------------------------------
+  # MLflow: experiment tracking & model registry
+  # -------------------------------------------------
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:latest
+    container_name: quant-mlflow
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri sqlite:///mlflow/mlflow.db
+      --default-artifact-root /mlflow/artifacts
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow_data:/mlflow
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # -------------------------------------------------
+  # Backend: FastAPI (quant-platform)
+  # -------------------------------------------------
+  backend:
+    build:
+      context: ./platforms/quant-platform/backend
+      dockerfile: Dockerfile
+    container_name: quant-backend
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://quant:quant@db:5432/quantdb
+      - REDIS_URL=redis://redis:6379/0
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - ENVIRONMENT=development
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./platforms/quant-platform/backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mlflow:
+        condition: service_started
+    command: >
+      uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # -------------------------------------------------
+  # Frontend: React (served by nginx in dev via CRA/Vite dev server)
+  # -------------------------------------------------
+  frontend:
+    build:
+      context: ./platforms/quant-platform/frontend
+      dockerfile: Dockerfile
+    container_name: quant-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  redis_data:
+  mlflow_data:
