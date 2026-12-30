@@ -31,8 +31,8 @@ Research logic flows in one direction: ideas are explored in `notebooks/`, promo
 
 | Area | Status | Location |
 |---|---|---|
-| Quant research library: momentum / risk-adjusted / residual signals, IC and quintile evaluation, rank/quantile/equal-weight portfolios, cost-aware backtester, risk metrics, point-in-time universe panel | **Implemented and tested** (31 unit tests) | `libs/quant-core/` |
-| Phase 1 research study: point-in-time S&P 500 momentum, costs, robustness, holdout, trial log, figures | **Executed** (honest negative result; see below) | `notebooks/` |
+| Quant research library: generic signal evaluation, portfolio construction, cost-aware backtesting, risk metrics and point-in-time universe panel, plus momentum as the first implemented signal family | **Implemented and tested** (31 unit tests) | `libs/quant-core/` |
+| Phase 1 research framework + first reference study: generic design/holdout/cost/trial-log workflow, demonstrated with point-in-time S&P 500 momentum | **Executed** (honest negative result for momentum; framework reusable for other signals) | `notebooks/` |
 | FastAPI research API: backtest, momentum, risk and portfolio endpoints | **Implemented and tested** (6 API tests; ruff clean) | `platforms/quant-platform/backend/` |
 | React + Vite frontend | **Minimal health-check shell**; full research dashboard is Phase 2 | `platforms/quant-platform/frontend/` |
 | Local Docker Compose stack: TimescaleDB, Redis, MLflow, backend, frontend | **Written, not runtime-tested here** (Docker unavailable in the dev environment) | `docker-compose.yml` |
@@ -42,7 +42,18 @@ Research logic flows in one direction: ideas are explored in `notebooks/`, promo
 | Infrastructure / IaC | Terraform is a placeholder; deployment notes cover Railway, FastAPI Cloud, VPS and AWS | `infra/`, `docs/deployment-railway.md` |
 | CI: quant-core tests, backend tests, frontend production build | **Configured** | `.github/workflows/ci.yml` |
 
-## Research highlight (Phase 1)
+## Phase 1 scope: research framework + first reference signal
+
+Phase 1 delivered two things:
+
+1. **A general research stack.** Evaluation (IC, quintiles), portfolio construction (equal-weight, rank and quantile weights), the cost-aware backtester, risk/performance metrics, the point-in-time universe panel, and the research protocol (design/holdout split, cost sensitivity, trial log, deflated Sharpe, honest limitations) are all **signal-agnostic**. They operate on any date × ticker signal matrix and target-weight matrix.
+2. **Momentum as the first reference implementation.** The generic stack was validated end-to-end by testing 12-1 momentum in the S&P 500.
+
+Momentum is the first implemented signal, not the limit of the framework. `signals.py` currently implements momentum variants (`momentum_signal`, `residual_momentum_signal`); adding value, quality, reversal, low-volatility, composite or ML-based signals means adding a new signal generator that returns a date × ticker DataFrame (plus handling its data/coverage requirements), then running it through the existing evaluation, portfolio, backtest and risk layers. The `/api/v1/backtest/run`, `/api/v1/risk/metrics` and `/api/v1/portfolio/weights` endpoints are likewise generic; `/api/v1/backtest/momentum` is the momentum-specific convenience endpoint.
+
+The empirical results below apply **specifically to 12-1 momentum in the S&P 500 over 2010–2024**; they do not establish anything about other signals or markets.
+
+## Research highlight: momentum as the first reference study
 
 The first completed research study asks whether classic 12-1 cross-sectional momentum survived among S&P 500 stocks once we use point-in-time index membership, realistic costs, and a holdout period:
 
@@ -103,12 +114,12 @@ quant-dev/
 
 A pip-installable Python library (`0.2.0`) with no service dependencies. It is the single source of truth for quantitative logic:
 
-- **Signals:** 12-1 and general lookback/skip momentum, volatility-adjusted momentum, residual momentum against a benchmark.
-- **Evaluation:** forward returns, Spearman information coefficient, IC summary statistics, quintile returns and Q5−Q1 spreads.
-- **Portfolio construction:** equal weight, top-N rank weights, quantile long-only and long-short weights with configurable gross leverage.
-- **Backtesting:** target weights decided at date $t$ earn the next period's return (`shift(1)` internally), rows normalised to gross leverage, transaction costs = turnover × bps.
-- **Risk / performance:** CAGR, annualized volatility, Sharpe, Sortino, historical VaR/CVaR, max drawdown, t-statistic, CAPM alpha/beta.
-- **Universe:** point-in-time membership panel from historical index-change data.
+- **Signals (first implementation: momentum):** 12-1 and general lookback/skip momentum, volatility-adjusted momentum, residual momentum against a benchmark. New signal families can be added here as date × ticker DataFrames.
+- **Evaluation (generic):** forward returns, Spearman information coefficient, IC summary statistics, quintile returns and Q5−Q1 spreads — works with any signal matrix.
+- **Portfolio construction (generic):** equal weight, top-N rank weights, quantile long-only and long-short weights with configurable gross leverage.
+- **Backtesting (generic):** target weights decided at date $t$ earn the next period's return (`shift(1)` internally), rows normalised to gross leverage, transaction costs = turnover × bps.
+- **Risk / performance (generic):** CAGR, annualized volatility, Sharpe, Sortino, historical VaR/CVaR, max drawdown, t-statistic, CAPM alpha/beta.
+- **Universe:** point-in-time membership panel from historical index-change data (generic given membership history; S&P 500 is the first dataset).
 
 Install extras: `[dev]` (pytest, ruff, notebook execution, matplotlib), `[data]` (yfinance, pyarrow, requests), `[optimization]` (cvxpy, for future portfolio optimisers).
 
@@ -213,7 +224,7 @@ Docker is required and these stacks have not been runtime-tested in the current 
 |---|---|---|
 | **Phase 0** | Repository scaffold, baseline library, backend, frontend, CI and compose setup | **Done** |
 | **Phase 0.5** | Hardening: wired API to quant-core, tests, frontend build, repo hygiene, Airflow compose | **Done** |
-| **Phase 1** | Quant research core + point-in-time momentum study with honest limitations | **Done** |
+| **Phase 1** | General quant research framework (evaluation, portfolio, backtest, risk, universe) validated with momentum as the first reference signal | **Done** |
 | **Phase 2** | Research platform: FastAPI endpoints done; full React dashboard and database persistence next | **In progress** |
 | **Phase 3** | Data pipeline: wire Airflow ingestion, signal refresh and TimescaleDB writes | **Scaffolded** |
 | **Phase 4** | ML + MLOps: forecasting/anomaly models, MLflow tracking and model registry | **Skeleton** |
