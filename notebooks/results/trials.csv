@@ -1,0 +1,16 @@
+Trial,Family,Specification,Sample,Cost (bps),Sharpe,CAGR,Source
+1,Parameter grid,"3-1 long-only, monthly rebalance",Design 2010–2021,10,1.0154588377078821,0.156397872116262,Section 5.3
+2,Parameter grid,"3-1 long-only, 3-month hold",Design 2010–2021,10,0.9854170327628379,0.1625190353529551,Section 5.3
+3,Parameter grid,"3-1 long-only, 6-month hold",Design 2010–2021,10,0.9262721847694397,0.14594623646172367,Section 5.3
+4,Parameter grid,"6-1 long-only, monthly rebalance",Design 2010–2021,10,0.9529142653266909,0.14141743597250112,Section 5.3
+5,Parameter grid,"6-1 long-only, 3-month hold",Design 2010–2021,10,1.1005535749442756,0.16600806694961356,Section 5.3
+6,Parameter grid,"6-1 long-only, 6-month hold",Design 2010–2021,10,1.1156678355286274,0.16641036766931006,Section 5.3
+7,Parameter grid,"9-1 long-only, monthly rebalance",Design 2010–2021,10,1.0575505865788228,0.15168843231746387,Section 5.3
+8,Parameter grid,"9-1 long-only, 3-month hold",Design 2010–2021,10,1.1539112105145723,0.1751358672436174,Section 5.3
+9,Parameter grid,"9-1 long-only, 6-month hold",Design 2010–2021,10,1.1194325595288082,0.16626770134297542,Section 5.3
+10,Parameter grid,"12-1 long-only, monthly rebalance",Design 2010–2021,10,1.0082877237668337,0.14391034181812667,Section 5.3
+11,Parameter grid,"12-1 long-only, 3-month hold",Design 2010–2021,10,1.0055078307095986,0.1463214537889077,Section 5.3
+12,Parameter grid,"12-1 long-only, 6-month hold",Design 2010–2021,10,0.9824626163305739,0.14495670301999564,Section 5.3
+13,Signal variant,12-1 long-short 20/20,Design 2010–2021,10,-0.17301373713525228,-0.018901411568402304,Section 3
+14,Signal variant,12-1 risk-adjusted long-only,Design 2010–2021,10,1.084082916953836,0.1370119132919374,Section 3
+15,Signal variant,12-1 residual long-only (from 2013),Design 2010–2021,10,0.8816860782149062,0.12134906666332568,Section 3

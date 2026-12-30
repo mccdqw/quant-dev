@@ -1,11 +1,14 @@
 import { useState } from "react";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+
 function App() {
-  const [status, setStatus] = useState("checking...");
+  const [status, setStatus] = useState("not checked");
 
   const checkHealth = async () => {
+    setStatus("checking...");
     try {
-      const res = await fetch("http://localhost:8000/health");
+      const res = await fetch(`${API_URL}/health`);
       const data = await res.json();
       setStatus(data.status || "unknown");
     } catch (e) {
@@ -14,14 +17,19 @@ function App() {
   };
 
   return (
-    <div style={{ padding: "2rem", fontFamily: "system-ui, sans-serif" }}>
+    <div>
       <h1>Quant Research Platform</h1>
-      <p>Backend status: <strong>{status}</strong></p>
+      <p>
+        API base: <code>{API_URL}</code>
+      </p>
+      <p>
+        Backend status: <strong>{status}</strong>
+      </p>
       <button onClick={checkHealth}>Check Health</button>
       <p>
         <small>
-          Scaffolded from the FastAPI full-stack template. Connect React to the
-          FastAPI backend at http://localhost:8000
+          Lightweight research portal scaffold. Full dashboard (Phase 2) will
+          consume the quant-core backtest and risk endpoints.
         </small>
       </p>
     </div>

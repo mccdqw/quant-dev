@@ -1,14 +1,20 @@
-"""Portfolio construction endpoints (Phase 1 skeleton).
+"""Portfolio construction endpoints connected to quant-core."""
 
-Connects to quant-core for mean-variance, risk parity, Black-Litterman, HRP.
-"""
+from fastapi import APIRouter, HTTPException
 
-from fastapi import APIRouter
+from app.schemas.portfolio import WeightsRequest, WeightsResponse
+from app.services import quant_service
 
 router = APIRouter()
 
 
-@router.post("/optimize", summary="Optimize portfolio weights")
-def optimize():
-    """Placeholder: accept expected returns + covariance, return optimal weights."""
-    return {"message": "Portfolio endpoint wired up. Connect quant-core.portfolio next."}
+@router.post(
+    "/weights",
+    response_model=WeightsResponse,
+    summary="Rank a cross-sectional signal into long/short weights",
+)
+def portfolio_weights(payload: WeightsRequest):
+    try:
+        return quant_service.run_portfolio_weights(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc

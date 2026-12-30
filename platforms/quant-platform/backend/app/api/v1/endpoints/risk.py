@@ -1,14 +1,13 @@
-"""Risk endpoints (Phase 1 skeleton).
-
-Connects to libs/quant-core.risk for VaR/CVaR, drawdown, Sharpe/Sortino.
-"""
+"""Risk metrics endpoint connected to quant-core."""
 
 from fastapi import APIRouter
+
+from app.schemas.risk import RiskMetricsRequest
+from app.services import quant_service
 
 router = APIRouter()
 
 
-@router.get("/metrics", summary="Portfolio risk metrics")
-def risk_metrics():
-    """Placeholder: return VaR, CVaR, max drawdown, Sharpe, Sortino."""
-    return {"message": "Risk endpoint wired up. Connect quant-core.risk next."}
+@router.post("/metrics", summary="Risk and performance metrics for a return series")
+def risk_metrics(payload: RiskMetricsRequest):
+    return quant_service.run_risk_metrics(payload)

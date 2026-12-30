@@ -7,10 +7,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 RUN pip install --no-cache-dir --upgrade pip
 
-COPY requirements.txt .
+# Build context is the repository root so quant-core is available.
+COPY libs/quant-core /libs/quant-core
+RUN pip install --no-cache-dir -e /libs/quant-core
+
+COPY platforms/quant-platform/backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+COPY platforms/quant-platform/backend /app
 
 EXPOSE 8000
 

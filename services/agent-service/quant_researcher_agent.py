@@ -2,10 +2,12 @@
 
 Agents:
   - Researcher: generates alpha hypotheses
-  - Risk Manager: checks position/risk limits
+  - Backtester: will call quant-core backtest (stub for now, no fabricated metrics)
+  - Risk Manager: checks backtest limits
   - Execution Trader: simulates order routing
 
-Tools available to agents: backtester, risk engine, market data fetch.
+Nothing in this file produces real performance numbers yet. Phase 5 wires
+these nodes to `quant-core` and real market data.
 """
 
 from __future__ import annotations
@@ -26,26 +28,30 @@ class QuantState(TypedDict):
 def researcher_node(state: QuantState) -> QuantState:
     """Generate an alpha hypothesis."""
     state["notes"] = state.get("notes", [])
-    state["notes"].append("Researcher: proposed mean-reversion signal on SPY")
+    state["notes"].append("Researcher: propose a hypothesis (Phase 5 will call an LLM).")
     return state
 
 
 def backtest_node(state: QuantState) -> QuantState:
-    """Run the proposed signal through the backtester."""
-    state["backtest_result"] = {
-        "sharpe": 1.2,
-        "max_drawdown": -0.08,
-        "total_return": 0.15,
-    }
-    state["notes"].append("Backtester: simulated signal, Sharpe=1.20")
+    """Run the proposed signal through the backtester.
+
+    Phase 5: call quant_core.backtest.run_backtest with real data.
+    """
+    state["backtest_result"] = {"status": "not_implemented"}
+    state["notes"].append("Backtester: stub — wire to quant-core in Phase 5.")
     return state
 
 
 def risk_node(state: QuantState) -> QuantState:
-    """Risk manager evaluates limits."""
+    """Evaluate risk limits once the backtester returns real metrics."""
     result = state.get("backtest_result") or {}
-    max_dd = result.get("max_drawdown", 0)
-    state["approved"] = max_dd > -0.10  # simple drawdown gate
+    if "max_drawdown" not in result:
+        state["approved"] = False
+        state["risk_check"] = {"status": "no_backtest"}
+        state["notes"].append("Risk Manager: no backtest metrics available; blocks execution.")
+        return state
+    max_dd = result["max_drawdown"]
+    state["approved"] = max_dd > -0.10
     state["risk_check"] = {"max_drawdown": max_dd, "approved": state["approved"]}
     state["notes"].append(f"Risk Manager: drawdown={max_dd}, approved={state['approved']}")
     return state
@@ -54,9 +60,9 @@ def risk_node(state: QuantState) -> QuantState:
 def trader_node(state: QuantState) -> QuantState:
     """Execution trader simulates order placement if approved."""
     if state.get("approved"):
-        state["notes"].append("Trader: order simulated and placed")
+        state["notes"].append("Trader: order simulated (paper only).")
     else:
-        state["notes"].append("Trader: blocked by risk limits")
+        state["notes"].append("Trader: blocked by risk limits.")
     return state
 
 

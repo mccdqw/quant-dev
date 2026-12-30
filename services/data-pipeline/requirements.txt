@@ -1,4 +1,4 @@
-apache-airflow==2.9.0
-pandas==2.2.3
-psycopg2-binary==2.9.10
-sqlalchemy==2.0.36
+pandas>=2.2
+psycopg2-binary>=2.9.10
+sqlalchemy>=2.0.36
+yfinance>=0.2.50

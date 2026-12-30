@@ -26,7 +26,7 @@ with DAG(
     dag_id="daily_market_data_ingestion",
     default_args=default_args,
     description="Ingest daily market data and refresh signals",
-    schedule_interval="0 6 * * *",  # 06:00 UTC daily
+    schedule="0 6 * * *",  # 06:00 UTC daily
     start_date=datetime(2024, 1, 1),
     catchup=False,
     tags=["quant", "data-pipeline"],

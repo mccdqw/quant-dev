@@ -13,16 +13,16 @@ eggs/
 parts/
 var/
 sdist/
-develop-eggs/
-.installed.cfg
 *.egg-info/
 *.egg
 
 # Virtual environments
+.venv/
 venv/
 env/
-.venv/
 .env
+.env.*
+!.env.example
 
 # IDE
 .idea/
@@ -37,10 +37,6 @@ Thumbs.db
 
 # Jupyter
 .ipynb_checkpoints/
-*.ipynb
-
-# Docker
-.dockerignore
 
 # Terraform
 .terraform/
@@ -62,11 +58,11 @@ airflow.cfg
 
 # Node
 node_modules/
+**/node_modules/
+**/dist/
 frontend/build/
-dist/
 
-# Environment
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+# Local data caches (downloaded market data, parquet files)
+data/
+notebooks/data/
+*.parquet
